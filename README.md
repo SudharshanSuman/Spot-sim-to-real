@@ -100,6 +100,25 @@ timeout, since play runs until interrupted).
 `custom/` depends on upstream Isaac Lab for the base Spot flat task (`flat_env_cfg.py`,
 `rsl_rl_ppo_cfg.py`) and the Spot assets. `install_tasks.sh` does not copy those.
 
+## Evaluation results (checkpoint model_29997.pt, task IsaacContrib-Velocity-Stage2-Spot)
+
+Success = episode reaches the 20 s time limit without body or leg contact. One episode per environment.
+Tracking error = mean |commanded xy velocity - yaw-frame base xy velocity| (m/s) and |yaw-rate error| (rad/s), averaged over each episode, then over episodes.
+
+| Config | Episodes | Success | Lin vel err (m/s) | Yaw rate err (rad/s) | File |
+|---|---|---|---|---|---|
+| Training config (`--train_env_cfg`), 20x10 terrain, pushes and noise on, robots spawned at levels 0-4 of 10 | 400 | 95.2% (381/400) | 0.191 | 0.170 | results/eval_20261129.csv |
+| Play-mode config (default), 5x5 terrain, curriculum off, random spawn, no pushes, no observation noise | 100 | 57% | not recorded here | not recorded here | results/eval_20261129_play100.csv |
+
+Training-config failures (19): 16 on stairs (8 up, 8 down), 2 on random rough, 1 on obstacles. Flat, slopes and waves had none.
+
+Caveats:
+- The 95.2% covers only the easier levels (0-4 of 10); it is not a full-difficulty result.
+- The two runs differ in several settings at once. The cause of the gap to 57% is not isolated yet. A per-terrain breakdown of the play run is omitted because the column-to-terrain mapping for the 5x5 play grid is not verified.
+- Tracking errors are averages over whole episodes including standing commands, not steady-state errors.
+
+Scripts: custom/eval_rsl_rl.py (evaluation), custom/analyze_eval.py (per-terrain split).
+
 ## License
 
 Not yet chosen. Isaac Lab itself is BSD-3-Clause.
